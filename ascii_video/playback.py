@@ -9,8 +9,8 @@ from collections.abc import Iterable
 from .terminal import clear_screen, cursor_visibility, supports_ansi
 
 
-def play_frames(frames: Iterable[list[str]], fps: float, *, stream=None, sleep=time.sleep) -> None:
-    """Render frames at a steady cadence and restore cursor state on exit."""
+def play_frames(frames: Iterable[list[str]], fps: float, *, stream=None, sleep=time.sleep, color: bool = True) -> None:
+    """Render frames at a steady cadence; ANSI colors only on capable TTYs."""
     if fps <= 0:
         raise ValueError("FPS must be greater than zero")
     stream = stream or sys.stdout
@@ -23,6 +23,8 @@ def play_frames(frames: Iterable[list[str]], fps: float, *, stream=None, sleep=t
             started = time.monotonic()
             if ansi:
                 stream.write(clear_screen())
+            if not color or not ansi:
+                frame = [_strip_ansi(row) for row in frame]
             stream.write("\n".join(frame) + "\n")
             stream.flush()
             remaining = interval - (time.monotonic() - started)
@@ -32,3 +34,8 @@ def play_frames(frames: Iterable[list[str]], fps: float, *, stream=None, sleep=t
         if ansi:
             stream.write(cursor_visibility(True))
             stream.flush()
+
+
+def _strip_ansi(text: str) -> str:
+    import re
+    return re.sub(r"\033\[[0-9;]*m", "", text)

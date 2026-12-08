@@ -1,4 +1,4 @@
-"""Run the ASCII video command line application with ``python -m ascii_video``."""
+"""Command-line entry point for ``python -m ascii_video``."""
 
 from .cli import main
 

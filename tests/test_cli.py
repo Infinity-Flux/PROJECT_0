@@ -4,15 +4,22 @@ from ascii_video.cli import build_parser, main
 from ascii_video.config import Settings
 
 
-def test_play_parser_accepts_expected_options():
-    args = build_parser().parse_args(["play", "movie.mp4", "--width", "80", "--fps", "15"])
-    assert args.command == "play"
+def test_play_parser_accepts_expected_options_and_alias():
+    args = build_parser().parse_args(["p", "movie.mp4", "-w", "80", "-f", "15"])
+    assert args.command == "p"
     assert args.width == 80
     assert args.fps == 15
 
 
+def test_short_convert_alias_accepts_mp4_destination():
+    args = build_parser().parse_args(["c", "movie.mp4", "-o", "out.mp4", "-f", "12"])
+    assert args.command == "c"
+    assert str(args.output) == "out.mp4"
+    assert args.fps == 12
+
+
 def test_invalid_settings_are_rejected():
-    for kwargs in ({"width": 0}, {"fps": 0}, {"ramp": "x"}):
+    for kwargs in ({"width": 0}, {"fps": 0}, {"ramp": "x"}, {"detail": 4}):
         with pytest.raises(ValueError):
             Settings(**kwargs)
 

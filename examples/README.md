@@ -1,16 +1,15 @@
 # Examples
 
-Run commands from the repository root after installing the dependencies:
-
 ```bash
-# Play a source video at a 100-character width
-python -m ascii_video play path/to/input.mp4 --width 100
+# Play with color in an interactive terminal
+av p path/to/input.mp4 -w 80
 
-# Export frames and companion metadata to output/demo.ascii and output/demo.ascii.json
-python -m ascii_video convert path/to/input.mp4 --output output/demo.ascii --width 100
+# Export a colored ASCII-rendered MP4 at 15 FPS
+av c path/to/input.mp4 -o output/demo.mp4 -w 80 -f 15
 
-# Replay the export without the original video
-python -m ascii_video play output/demo.ascii
+# Export portable text frames and metadata
+av c path/to/input.mp4 -o output/demo.ascii -w 80 -f 15
+av p output/demo.ascii -f 24
 ```
 
-A short custom brightness ramp is useful when experimenting: `--ramp ' .#'`. Characters are ordered from dark to bright. Playback is silent and works best in a terminal large enough for the selected output width and resulting frame height.
+Use `--no-color` for monochrome terminal playback, `--contrast 1.3` to increase luminance contrast, and `--detail 0.6` to emphasize edges. Color display requires a terminal supporting ANSI truecolor. MP4 output requires an OpenCV build with an MP4 encoder; generated MP4s are silent.
