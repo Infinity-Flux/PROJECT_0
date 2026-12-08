@@ -1,6 +1,6 @@
 # Run ASCII Video Generator on Termux (Android, no root)
 
-This guide runs the application with Termux's own Python, NumPy, and OpenCV packages. **You do not need root, a Python virtual environment, or a pip install of this project.** Running from the checkout also avoids the `--no-deps` requirements-file error on some Termux pip versions.
+This guide runs the application with Termux's own Python, NumPy, and OpenCV packages. **You do not need root, a Python virtual environment, or a pip install of this project.** Running from the checkout avoids pip trying to resolve, build, or duplicate native libraries.
 
 ## 1. Install Termux
 
@@ -51,24 +51,56 @@ If you already have the project, `cd` to the directory containing `ascii_video/`
 
 ## 4. Run directly — no pip install
 
-Run commands from the project root so Python finds the local `ascii_video` package:
+Run commands from the project root so Python finds the local `ascii_video` package. On this Termux path, use `python -m ascii_video` instead of the installed `av` shortcut:
 
 ```bash
 python -m ascii_video --help
-python -m ascii_video play /path/to/video.mp4 --width 60
+python -m ascii_video play --help
+python -m ascii_video convert --help
+python -m ascii_video play /path/to/video.mp4 --width 50
 ```
 
-Convert a video to an ASCII animation and JSON metadata, then play the export:
+The CLI also supports concise aliases and options: `p` means `play`, `c` means `convert`, `-w` is `--width`, and `-f` is `--fps`:
+
+```bash
+python -m ascii_video p /path/to/video.mp4 -w 50 -f 15
+```
+
+Interactive playback uses ANSI truecolor when stdout is a compatible TTY. Use `--no-color` for monochrome output, or tune contrast and edge detail to improve legibility:
+
+```bash
+python -m ascii_video p /path/to/video.mp4 -w 50 --color
+python -m ascii_video p /path/to/video.mp4 -w 50 --no-color
+python -m ascii_video p /path/to/video.mp4 -w 50 --contrast 1.3 --detail 0.6
+```
+
+Color playback requires ANSI truecolor support. If the terminal does not support it or output is redirected, playback is emitted without color escape sequences. Reduce width on a phone if frames wrap, scroll, or play too slowly; widths around 35–60 are a useful starting point.
+
+## 5. Export ASCII animation or rendered MP4
+
+Convert a video to a portable UTF-8 `.ascii` animation and companion JSON metadata, then play the export:
 
 ```bash
 mkdir -p output
-python -m ascii_video convert /path/to/video.mp4 --output output/demo.ascii --width 60
-python -m ascii_video play output/demo.ascii
+python -m ascii_video c /path/to/video.mp4 -o output/demo.ascii -w 50 -f 12
+python -m ascii_video p output/demo.ascii
 ```
 
-The output files are `output/demo.ascii` and `output/demo.ascii.json`. Start with a modest width (for example 40–60) on a phone terminal. ASCII playback is silent.
+The output files are `output/demo.ascii` and `output/demo.ascii.json`. Text exports are silent; replay them at a different rate with `-f` if desired:
 
-## 5. Access videos in shared Android storage (optional)
+```bash
+python -m ascii_video p output/demo.ascii -f 15
+```
+
+You can also render the colored ASCII characters into an MP4:
+
+```bash
+python -m ascii_video c /path/to/video.mp4 -o output/demo.mp4 -w 50 -f 12
+```
+
+MP4 output requires an OpenCV build with an available `mp4v` encoder. Termux codec support varies by repository and device; if OpenCV cannot open an encoder, the command reports an error. MP4 exports contain no audio. Rendering can use substantial CPU and storage on a phone, so start with a modest width and frame rate.
+
+## 6. Access videos in shared Android storage (optional)
 
 To access files under Android shared storage, grant Termux storage access when prompted:
 
@@ -79,16 +111,14 @@ termux-setup-storage
 Approve the Android permission prompt, then use a path such as:
 
 ```bash
-python -m ascii_video play ~/storage/shared/Movies/sample.mp4 --width 50
+python -m ascii_video p ~/storage/shared/Movies/sample.mp4 --width 50
 ```
 
 Storage permission is optional if the video is already in Termux's private home directory. No root permission is needed.
 
 ## Why not `pip install -r requirements-termux.txt`?
 
-The previous Termux instructions put the pip global option `--no-deps` inside a requirements file. Some Termux pip versions parse that entry as a package requirement and fail with `Invalid requirement: --no-deps`. The corrected Termux instructions no longer ask pip to install the application. `requirements-termux.txt` is retained only as a note and contains no pip directives. The regular `requirements.txt` remains for conventional pip-based environments and is not intended for this Termux workflow.
-
-If you do want to install the Python package metadata in a Termux environment, `python -m pip install --no-deps .` is the command-line form of that option, but it is unnecessary for running the application and may invoke build tooling. Running `python -m ascii_video` from the repository root is the recommended setup.
+The Termux instructions are for running directly from the project checkout with the native Termux packages. The requirements file is informational; do not install it with pip. Installing the project with pip is also unnecessary on this path and can cause pip to manage NumPy/OpenCV separately from Termux's native packages. Run `python -m ascii_video` from the project root instead.
 
 ## Troubleshooting
 
@@ -103,7 +133,7 @@ pkg install python-numpy opencv
 python -c 'import numpy, cv2; print(numpy.__version__, cv2.__version__)'
 ```
 
-If OpenCV is not available in your configured repository for your Android/Termux version, video input will not work until a compatible Termux OpenCV package is available. Export playback for `.ascii` files does not decode video, but the application currently imports OpenCV and NumPy as runtime modules.
+If OpenCV is not available in your configured repository for your Android/Termux version, video input will not work until a compatible Termux OpenCV package is available. If video playback works but MP4 export says no encoder is available, your OpenCV build likely lacks an MP4-capable encoder; use `.ascii` export or a compatible OpenCV package instead.
 
 ### `python -m ascii_video` cannot find the package
 
@@ -125,14 +155,16 @@ The file path may be incorrect, Android storage permission may be missing, or th
 Reduce the character width and/or playback frame rate:
 
 ```bash
-python -m ascii_video play ~/storage/shared/Movies/sample.mp4 --width 40 --fps 12
+python -m ascii_video p ~/storage/shared/Movies/sample.mp4 -w 40 -f 12
 ```
 
-Make sure the terminal has enough columns to avoid line wrapping.
+You can also lower `--detail` (or set it to `0`) if image processing is too slow. Make sure the terminal has enough columns to avoid line wrapping.
 
 ## Summary
 
 - Install Python, NumPy, and OpenCV with Termux `pkg`.
-- Run from the repository root with `python -m ascii_video ...`.
-- Do not use the pip-managed `requirements.txt` on this Termux path.
+- Run from the repository root with `python -m ascii_video ...`; `p`/`c`, `-w`, `-f`, and `-o` are available shortcuts.
+- Use `--no-color` if ANSI truecolor playback is not wanted or supported.
+- `.ascii` exports include JSON metadata; rendered `.mp4` export requires an available OpenCV MP4 encoder and contains no audio.
+- Do not use pip to install the project or `requirements-termux.txt` on this Termux path.
 - No root access, pip dependency installation, or virtual environment is required.
