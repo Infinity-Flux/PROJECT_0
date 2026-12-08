@@ -34,26 +34,11 @@ python -m pip install -e '.[video]'
 
 Alternatively, `python -m pip install -r requirements.txt` installs the runtime libraries. If compatible versions are already installed in the active environment, pip reuses them; it only downloads dependencies that are missing or outside the declared version ranges.
 
-## Termux / Android — use Termux's local libraries
+## Termux / Android
 
-Do not install `requirements.txt` in this setup: that file allows pip to manage NumPy and OpenCV. Instead, install the libraries using Termux's package manager, then use a virtual environment that can see Termux's packages. Package names and availability can vary between Termux repositories/releases; check with `pkg search` if one of these names is unavailable.
+For Termux, install Python, NumPy, and OpenCV using `pkg`, then run the project directly from its checkout with Termux's Python. **Do not run `pip install -r requirements-termux.txt`**: that file is informational only, and the project needs no pip install in Termux. Direct execution avoids pip trying to resolve, build, or duplicate native libraries.
 
-```bash
-pkg update
-pkg install python python-numpy opencv
-
-# Confirm both modules are visible to Termux's Python
-python -c 'import numpy, cv2; print("NumPy", numpy.__version__); print("OpenCV", cv2.__version__)'
-
-# Expose those Termux-installed modules inside the project environment
-python -m venv --system-site-packages .venv
-source .venv/bin/activate
-
-# Installs this app without pip resolving or replacing its dependencies
-python -m pip install -r requirements-termux.txt
-```
-
-`requirements-termux.txt` uses `--no-deps`, so pip does not create separate NumPy/OpenCV installations for the app. It relies on the modules visible to the active Python environment. If the Termux packages are missing or incompatible, install/fix them through `pkg`; this setup intentionally will not replace them with pip wheels. Build tooling such as setuptools may still be installed in an isolated build environment, but NumPy and OpenCV are not build dependencies.
+See [TERMUX-run.md](TERMUX-run.md) for detailed, non-root setup, storage access, troubleshooting, and commands.
 
 ## Play a video
 
