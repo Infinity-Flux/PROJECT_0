@@ -1,2 +1,5 @@
+# Runtime libraries for standard pip installations.
+# If a compatible NumPy/OpenCV is already installed in the active environment,
+# pip will reuse it; it only installs a package when the requirement is unmet.
 numpy>=1.23,<3
 opencv-python>=4.8,<5

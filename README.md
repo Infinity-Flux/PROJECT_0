@@ -18,25 +18,50 @@
 
 The first release is intentionally silent. Video format support depends on the codecs available in your OpenCV installation.
 
-## Quick start
+## Quick start — pip-managed dependencies
+
+Install into a virtual environment using pip-managed NumPy and OpenCV:
 
 ```bash
 python -m venv .venv
 # macOS/Linux
 source .venv/bin/activate
 # Windows PowerShell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 
-python -m pip install -r requirements.txt
+python -m pip install -e '.[video]'
 ```
 
-### Play a video
+Alternatively, `python -m pip install -r requirements.txt` installs the runtime libraries. If compatible versions are already installed in the active environment, pip reuses them; it only downloads dependencies that are missing or outside the declared version ranges.
+
+## Termux / Android — use Termux's local libraries
+
+Do not install `requirements.txt` in this setup: that file allows pip to manage NumPy and OpenCV. Instead, install the libraries using Termux's package manager, then use a virtual environment that can see Termux's packages. Package names and availability can vary between Termux repositories/releases; check with `pkg search` if one of these names is unavailable.
+
+```bash
+pkg update
+pkg install python python-numpy opencv
+
+# Confirm both modules are visible to Termux's Python
+python -c 'import numpy, cv2; print("NumPy", numpy.__version__); print("OpenCV", cv2.__version__)'
+
+# Expose those Termux-installed modules inside the project environment
+python -m venv --system-site-packages .venv
+source .venv/bin/activate
+
+# Installs this app without pip resolving or replacing its dependencies
+python -m pip install -r requirements-termux.txt
+```
+
+`requirements-termux.txt` uses `--no-deps`, so pip does not create separate NumPy/OpenCV installations for the app. It relies on the modules visible to the active Python environment. If the Termux packages are missing or incompatible, install/fix them through `pkg`; this setup intentionally will not replace them with pip wheels. Build tooling such as setuptools may still be installed in an isolated build environment, but NumPy and OpenCV are not build dependencies.
+
+## Play a video
 
 ```bash
 python -m ascii_video play path/to/input.mp4 --width 100
 ```
 
-### Convert and replay
+## Convert and replay
 
 ```bash
 python -m ascii_video convert path/to/input.mp4 --output output/demo.ascii --width 100

@@ -10,10 +10,13 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "PROJECT_0 contributors" }]
-dependencies = ["numpy>=1.23,<3", "opencv-python>=4.8,<5"]
+# Keep core installation dependency-free. Termux users can rely on libraries
+# installed through pkg; other users can opt in to pip-managed video libraries.
+dependencies = []
 
 [project.optional-dependencies]
-test = ["pytest>=7.4,<9"]
+video = ["numpy>=1.23,<3", "opencv-python>=4.8,<5"]
+test = ["pytest>=7.4,<9", "numpy>=1.23,<3", "opencv-python>=4.8,<5"]
 
 [tool.setuptools.packages.find]
 include = ["ascii_video*"]

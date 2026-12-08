@@ -1,0 +1,5 @@
+# Termux setup: install NumPy/OpenCV from Termux packages first, then install
+# this project without pip resolving or replacing runtime libraries.
+# Recommended environment: python -m venv --system-site-packages .venv
+--no-deps
+-e .
