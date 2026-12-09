@@ -11,7 +11,7 @@ android {
         applicationId = "com.infinityflux.asciivideo"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
+        versionCode = 001
         versionName = "0.1.0-test.1"
     }
 
