@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
         setBusy(true, "Reading video…")
         worker.execute {
             try {
-                val result = VideoAsciiConverter.convert(contentResolver, uri, width)
+                val result = VideoAsciiConverter.convert(applicationContext, uri, width)
                 runOnUiThread {
                     convertedText = result.text
                     preview.text = result.firstFrame.ifBlank { "No video frames could be decoded." }

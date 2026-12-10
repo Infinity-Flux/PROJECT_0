@@ -1,6 +1,6 @@
 package com.infinityflux.asciivideo
 
-import android.content.ContentResolver
+import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -19,10 +19,10 @@ internal object VideoAsciiConverter {
     private const val RAMP = " .'`^\",:;Il!i~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"
     private const val MAX_FRAMES = 120
 
-    fun convert(resolver: ContentResolver, uri: Uri, width: Int): ConversionResult {
+    fun convert(context: Context, uri: Uri, width: Int): ConversionResult {
         val retriever = MediaMetadataRetriever()
         try {
-            retriever.setDataSource(resolver, uri)
+            retriever.setDataSource(context, uri)
             val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
                 ?.toLongOrNull()?.coerceAtLeast(1L) ?: error("Video duration is unavailable")
             val frameCount = (durationMs / 1_000L).coerceIn(1L, MAX_FRAMES.toLong()).toInt()
