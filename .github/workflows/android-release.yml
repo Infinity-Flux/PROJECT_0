@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out source
+      - name: v0.1.0-test.1
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
