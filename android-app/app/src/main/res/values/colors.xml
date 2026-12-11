@@ -1,0 +1,11 @@
+<resources>
+    <color name="app_background">#13141D</color>
+    <color name="surface">#1D1F2B</color>
+    <color name="surface_variant">#2A2C3A</color>
+    <color name="preview_background">#090A0F</color>
+    <color name="outline">#343746</color>
+    <color name="accent">#9857FF</color>
+    <color name="accent_secondary">#D85DEB</color>
+    <color name="text_muted">#B8BAC8</color>
+    <color name="ascii_green">#C5F3C5</color>
+</resources>
