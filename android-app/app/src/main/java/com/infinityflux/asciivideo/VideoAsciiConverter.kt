@@ -9,9 +9,10 @@ import kotlin.math.roundToInt
 
 internal data class ConversionResult(
     val text: String,
-    val firstFrame: String,
+    val frames: List<String>,
     val frameCount: Int,
     val width: Int,
+    val frameDelayMs: Long,
 )
 
 /** Decodes evenly spaced video frames using Android's media codecs and maps pixels to glyphs. */
@@ -44,7 +45,7 @@ internal object VideoAsciiConverter {
                     append(frame)
                 }
             }
-            return ConversionResult(output, frames.first(), frames.size, width)
+            return ConversionResult(output, frames, frames.size, width, (durationMs / frames.size).coerceAtLeast(40L))
         } finally {
             retriever.release()
         }
