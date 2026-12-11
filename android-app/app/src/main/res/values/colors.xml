@@ -6,6 +6,7 @@
     <color name="outline">#343746</color>
     <color name="accent">#9857FF</color>
     <color name="accent_secondary">#D85DEB</color>
+    <color name="convert_orange">#FF8000</color>
     <color name="text_muted">#B8BAC8</color>
     <color name="ascii_green">#C5F3C5</color>
 </resources>

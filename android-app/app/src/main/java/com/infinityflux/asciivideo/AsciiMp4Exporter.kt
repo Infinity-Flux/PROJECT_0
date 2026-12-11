@@ -31,9 +31,9 @@ internal object AsciiMp4Exporter {
 
         val lines = frames.first().lines()
         val columns = maxOf(characterWidth, lines.maxOfOrNull(String::length) ?: characterWidth)
-        val outputWidth = (columns * 12).coerceIn(480, 1280).let { it and -2 }
-        val outputHeight = calculateHeight(outputWidth, columns, lines.size)
-        val fontSize = min(outputWidth.toFloat() / (columns * 0.6f), (outputHeight - 8f) / (lines.size * 1.2f))
+        val outputWidth = maxOf(480, columns * 8).let { it and -2 }
+        val fontSize = min(outputWidth.toFloat() / (columns * 0.6f), 12f)
+        val outputHeight = calculateHeight(fontSize, lines.size)
         val lineHeight = fontSize * 1.2f
         val bitmap = Bitmap.createBitmap(outputWidth, outputHeight, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -138,9 +138,8 @@ internal object AsciiMp4Exporter {
         }
     }
 
-    private fun calculateHeight(width: Int, columns: Int, rows: Int): Int {
-        val fontSize = width.toFloat() / (columns * 0.6f)
-        return ceil(rows * fontSize * 1.2f + 8f).toInt().coerceIn(2, 1920).let { it + (it % 2) }
+    private fun calculateHeight(fontSize: Float, rows: Int): Int {
+        return ceil(rows * fontSize * 1.2f + 8f).toInt().coerceAtLeast(2).let { it + (it % 2) }
     }
 
     private fun drawAsciiFrame(
