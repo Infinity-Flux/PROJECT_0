@@ -283,6 +283,11 @@ class MainActivity : ComponentActivity() {
             .joinToString("\n") { it.take(100) }
     }
 
+    private fun pausePlayback() {
+        isPlaying = false
+        playbackHandler.removeCallbacks(advanceFrame)
+    }
+
     private fun saveExport(uri: Uri) {
         val text = convertedText ?: return
         setBusy(true, "Saving ASCII animation…")
@@ -371,8 +376,7 @@ class MainActivity : ComponentActivity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onStop() {
-        isPlaying = false
-        playbackHandler.removeCallbacks(advanceFrame)
+        pausePlayback()
         super.onStop()
     }
 
